@@ -1,6 +1,6 @@
 {
   "name": "shitai-dsh",
-  "version": "0.1.1",
+  "version": "0.1.5",
   "private": false,
   "type": "module",
   "description": "识胎的 DSH 插件：左侧「胎」图标 + /shitai 面板，身份与记忆全部存在本地 ~/.shitai，换底座换窗口换宿主人还是那个人。",
