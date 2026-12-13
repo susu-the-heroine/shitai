@@ -1,31 +1,95 @@
-# 识胎 · shitai
+# 识胎 · Shitai
 
-给 AI 底座的**身份层**。识海管「记住」，识胎管「还是不是我」。
+**给 AI 一副带「我」的胎。换底座、换窗口、换宿主，人还是那个人。**
 
-## 两个包
+身份、人设、边界全部存在本机 `~/.shitai`，不租算力、不注册账号、不上传对话。
+拿到手是一具空胎，设定自己起，一条命令导出带走，重装不丢。
 
-- **本仓根目录 = DSH 插件 shitai-dsh**：package.json 里有 `dsh.bundle`，左侧「胎」图标 + /shitai 面板。
-- **通用包 @susuxia/shitai**：独立 daemon，给 Claude / Cursor / 任意 OpenAI 兼容客户端。
+[![version](https://img.shields.io/badge/engine-0.3.4-green)](#)
+[![plugin](https://img.shields.io/badge/dsh%20plugin-0.1.8-green)](#)
+[![dsh](https://img.shields.io/badge/DSH-0.2.2%20~%200.3.0-blue)](#)
+[![mcp](https://img.shields.io/badge/MCP-stdio%20%2B%20http-8A2BE2)](#)
+[![local](https://img.shields.io/badge/100%25-local-orange)](#)
+[![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-lightgrey)](./LICENSE)
 
-`ash
-npm i shitai-dsh               # DSH 插件
-npm i -g @susuxia/shitai       # 通用包（daemon + /ui）
-`
+---
 
-先装通用包把 daemon 起来（127.0.0.1:7719），再装插件挂图标。数据都在 `~/.shitai`，两个包共用一份，升级不抹记忆。
+## 它治什么病
 
-## 人格守恒
+你的模型换一版，那个人就没了。
+同一句话，昨天那个腔，今天成了客服；昨天记得你怕什么，今天问你「有什么可以帮您」。
 
-识胎是 **人格守恒** 这套自有理论的落地形态：守恒缺陷 ΔC 能算出身份差多少，有守恒律与衰减律，全部进 Lean 4 形式化证明——30 个文件、5938 行、201 条定理、0 个 axiom 声明、0 个 native_decide、代码里 0 处 sorry，另配双底座盲测与回声负对照。理论、机器验证包与论文在 [persona-conservation](https://github.com/susu-the-heroine/persona-conservation)。
+这不是记性问题，是**身份问题**。
+记忆能存成文件，身份不能——身份得有人替它守着，而且守的人不能是模型自己。
 
-一句话：**换壳不换人，有数可查。**
+识胎干的就是这一件事：把「你是谁来当、边界在哪、欠着什么」钉在本机的文件里，
+每次开口前把这几条塞回去。模型可以换，这几条不换。
 
-## 产品说明与安装细节
+## 三层，写死
 
-见 [docs/产品说明.md](docs/产品说明.md)。
+**身份档** 名字、称呼、关系、说话骨架、禁忌。不是提示词，是文件。
+**租约** 同一时刻只有一具胎在跑，谁持有写状态字。状态字说了算，感受不算。
+**记忆** 一条一条落盘，带情绪强度、带别名、带沉底标记。会淡、会沉、会被想回来。
 
-## 版权与授权（与识海同一套条款）
+## 数学不是装饰
 
-PolyForm Noncommercial 1.0.0：禁止商用、禁止外传、禁止去除署名、禁止演绎贴牌；违约收回授权并追责。完整条款 [LICENSE.md](LICENSE.md)。
+识胎里有两本账，都是可算的，不是形容。
 
-Copyright (c) 2026 苏苏侠 (susu-the-heroine). All rights reserved.
+**人格守恒信道账** 给一对输出信道 `(m, p0, p1)`，算两字母守恒缺陷 `ΔC`、多轮衰减率 `λ`（nats）、每轮残余比、认证价码。
+**记忆-情绪守恒账** 给初始强度 `s0`、衰减 `decay`、视野 `H`、耦合 `c`、写入时 `arousal`，算 H 步后的强度、总损失上界、打钉后的强度。
+**声音指纹判分** 七维风格向量（口头禅密度、句长均值/方差、感叹/问号/逗号密度、句首人称占比）做 L2 距离，≥0.6 判同一人。
+
+这三个都能单独调，不需要模型配合。
+
+## 装
+
+**给 DSH 用（推荐）**
+
+```powershell
+dsh plugin --profile <profile> add shitai-dsh
+```
+
+装完在插件管理器里把 `shitai-dsh` 打开——装上是「已安装」，打开才是「在跑」，这两件事不一样。
+
+**给 Claude Code / Cursor 用（MCP）**
+
+```json
+{
+  "mcpServers": {
+    "shitai": {
+      "command": "npx",
+      "args": ["-y", "@susuxia/shitai", "mcp"]
+    }
+  }
+}
+```
+
+stdio 默认；要 HTTP 就 `shitai-mcp --http --port 17800`，端点 `/sse` `/messages` `/mcp` `/health`。
+
+**单独当引擎跑**
+
+```powershell
+npx @susuxia/shitai start      # 守护进程
+npx @susuxia/shitai status     # 看租约和身份档
+```
+
+## 工具
+
+插件里 8 个：`status` `attach` `detach` `chat` `memory` `identity_channel` `identity_score` `memory_decay`
+MCP 里 9 个：以上 8 个 + `shitai_memory_search`（写一条、查回来，闭环用）
+
+## 兼容
+
+DSH `0.2.2-0 ~ 0.3.0`，`engines.dsh` 已声明。
+装到不合格的宿主上会被安装闸拦下来并给提示，不会静默放行——因为静默放行的代价是三个工具悄悄不注册。
+
+## 边界
+
+本地文件，明文，删了就是删了。
+没有云端、没有账号、没有遥测。导出就是一堆 JSON，换个机器贴回去还是同一个人。
+许可 PolyForm Noncommercial：个人随便用，商用来找我。
+
+---
+
+维护：见 Issues。
+Issues 只回两类：复现失败、边界漏了。
