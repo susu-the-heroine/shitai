@@ -78,6 +78,22 @@ npx @susuxia/shitai status     # 看租约和身份档
 插件里 8 个：`status` `attach` `detach` `chat` `memory` `identity_channel` `identity_score` `memory_decay`
 MCP 里 9 个：以上 8 个 + `shitai_memory_search`（写一条、查回来，闭环用）
 
+## 配套：识海（换底座不带走的记忆）
+
+识胎管「是谁」，**[识海](https://github.com/susu-the-heroine/dsh-consciousness)**（`dsh-consciousness2`）管「记得什么」。两个不是替代关系，是两层。
+
+识海做的是长期检索：一条记忆一个神经元，会亮会暗会沉，几万条也不占上下文窗口，插件挂的是注入钩子——你说话它自动捞，不用喊。
+识胎做的是身份：名字、称呼、关系、底线、欠着谁什么，钉在 `~/.shitai`，每轮开口前塞回上下文。
+
+**混着用是这样跑的**：你一句话进来，识海按语义捞相关旧事，识胎把「我是谁、跟你是谁」摆在最前面，模型两边都拿到再开口。识海负责不失忆，识胎负责不走样。
+
+分开装也行，各管一段；但两边都装，才算既有记性又有脾气。
+
+```powershell
+dsh plugin --profile <profile> add dsh-consciousness2   # 记得住
+dsh plugin --profile <profile> add shitai-dsh          # 还是你
+```
+
 ## 兼容
 
 DSH `0.2.2-0 ~ 0.3.0`，`engines.dsh` 已声明。
